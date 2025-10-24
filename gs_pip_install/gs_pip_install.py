@@ -147,12 +147,10 @@ def _strip_extras(path: str) -> Tuple[str, Optional[str]]:
         Function obtained from PIP Source Code
         https://github.com/pypa/pip/blob/5bc7b33d41546c218e2ae786b02a7d30c2d1723c/src/pip/_internal/req/constructors.py#L42
     """
-    m = re.match(r'^(.+)(\[[^\]]+\])$', path)
-    extras = None
+    m = re.match(r'^([^[]+)(\[.*\])?', path)
     if m:
-        path_no_extras = m.group(1)
+        package_name = m.group(1)
         extras = m.group(2)
+        return package_name, extras
     else:
-        path_no_extras = path
-
-    return path_no_extras, extras
+        return path, None
