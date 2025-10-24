@@ -57,8 +57,7 @@ def main(bucket_name, requirement, download_dir, target):
         logging.info('download done')
         install_packages(download_dir, target, extras=extras)
     finally:
-        if os.path.exists(download_dir):
-            shutil.rmtree(download_dir)
+        pass
 
 
 def install_packages(
