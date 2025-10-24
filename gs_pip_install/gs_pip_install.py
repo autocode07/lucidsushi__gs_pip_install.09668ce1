@@ -37,7 +37,6 @@ def main(bucket_name, requirement, download_dir, target):
         extras = {}
 
         def parse_package_and_extras(package_source: str):
-            package, package_extras = _strip_extras(package_source.strip())
             packages.append(package)
             if package_extras:
                 extras[package] = package_extras
