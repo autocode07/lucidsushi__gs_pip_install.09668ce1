@@ -101,12 +101,6 @@ def install_packages(
                 target_dir,
                 install_path,
             ]
-        try:
-            subprocess.check_output(install_command)
-        except Exception as e:
-            logging.warning(f"Attempting pip install with pyenv python:\n {e}")
-            install_command[0] = f"{os.environ['HOME']}/.pyenv/shims/python"
-            subprocess.check_output(install_command)
 
 
 def download_packages(
