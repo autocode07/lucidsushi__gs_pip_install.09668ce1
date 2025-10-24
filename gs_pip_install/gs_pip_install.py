@@ -37,10 +37,32 @@ def main(bucket_name, requirement, download_dir, target):
         extras = {}
 
         def parse_package_and_extras(package_source: str):
-            package, package_extras = _strip_extras(package_source.strip())
-            packages.append(package)
-            if package_extras:
-                extras[package] = package_extras
+            """TODO: Implement this function"""
+            # Handle empty or whitespace-only input
+            if not package_source or not package_source.strip():
+                return "", []
+    
+            package_source = package_source.strip()
+    
+            # Check if extras are specified with square brackets
+            if '[' in package_source and package_source.endswith(']'):
+                # Find the opening bracket
+                bracket_index = package_source.index('[')
+                package_name = package_source[:bracket_index].strip()
+        
+                # Extract extras from between brackets
+                extras_str = package_source[bracket_index + 1:-1]
+        
+                # Split extras by comma and clean up whitespace
+                if extras_str.strip():
+                    extras = [extra.strip() for extra in extras_str.split(',') if extra.strip()]
+                else:
+                    extras = []
+            
+                return package_name, extras
+            else:
+                # No extras specified
+                return package_source, []
 
         if os.path.isfile(requirement):
             with open(requirement) as gs_requirements:
