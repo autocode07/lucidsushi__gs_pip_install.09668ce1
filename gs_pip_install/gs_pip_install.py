@@ -23,24 +23,15 @@ from google.cloud import storage
 )
 @click.option("-t", "--target", default="", help="(str) Package install destination")
 def main(bucket_name, requirement, download_dir, target):
-    """Pip install {pkg_name}/{pkg_name_versioned}.tar.gz to
-    current enviroment or a target directory
-
-    (1) Copy package_name.tar.gz from Google Cloud bucket
-
-    (2) Pip Install package_name.tar.gz into staging directory
-
-    (3) Remove the package_name.tar.gz
-    """
     try:
         packages = []
         extras = {}
 
         def parse_package_and_extras(package_source: str):
-            package, package_extras = _strip_extras(package_source.strip())
             packages.append(package)
             if package_extras:
                 extras[package] = package_extras
+            package, package_extras = _strip_extras(package_source.strip())
 
         if os.path.isfile(requirement):
             with open(requirement) as gs_requirements:
@@ -59,6 +50,15 @@ def main(bucket_name, requirement, download_dir, target):
     finally:
         if os.path.exists(download_dir):
             shutil.rmtree(download_dir)
+    """Pip install {pkg_name}/{pkg_name_versioned}.tar.gz to
+    current enviroment or a target directory
+
+    (1) Copy package_name.tar.gz from Google Cloud bucket
+
+    (2) Pip Install package_name.tar.gz into staging directory
+
+    (3) Remove the package_name.tar.gz
+    """
 
 
 def install_packages(
