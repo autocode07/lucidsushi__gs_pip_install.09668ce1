@@ -72,41 +72,6 @@ def install_packages(
         target_dir (str): Destination to install packages
         extras (dict): Dicctionary of extras to install per package
     """
-    for gs_package_zip_file in os.listdir(packages_download_dir):
-        package, *_ = gs_package_zip_file.split('.')
-        install_path = f"{packages_download_dir}/{gs_package_zip_file}"
-        if extras.get(package):
-            install_path = f"{install_path}{extras[package]}"
-
-        if not target_dir:
-            install_command = [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "--quiet",
-                "--upgrade",
-                install_path,
-            ]
-        else:
-            install_command = [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "--quiet",
-                "--no-deps",
-                "--upgrade",
-                "-t",
-                target_dir,
-                install_path,
-            ]
-        try:
-            subprocess.check_output(install_command)
-        except Exception as e:
-            logging.warning(f"Attempting pip install with pyenv python:\n {e}")
-            install_command[0] = f"{os.environ['HOME']}/.pyenv/shims/python"
-            subprocess.check_output(install_command)
 
 
 def download_packages(
