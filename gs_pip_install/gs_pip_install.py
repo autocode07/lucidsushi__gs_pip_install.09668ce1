@@ -77,30 +77,6 @@ def install_packages(
         install_path = f"{packages_download_dir}/{gs_package_zip_file}"
         if extras.get(package):
             install_path = f"{install_path}{extras[package]}"
-
-        if not target_dir:
-            install_command = [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "--quiet",
-                "--upgrade",
-                install_path,
-            ]
-        else:
-            install_command = [
-                sys.executable,
-                "-m",
-                "pip",
-                "install",
-                "--quiet",
-                "--no-deps",
-                "--upgrade",
-                "-t",
-                target_dir,
-                install_path,
-            ]
         try:
             subprocess.check_output(install_command)
         except Exception as e:
