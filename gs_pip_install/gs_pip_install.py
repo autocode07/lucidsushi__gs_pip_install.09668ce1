@@ -85,7 +85,10 @@ def install_packages(
                 "pip",
                 "install",
                 "--quiet",
+                "--no-deps",
                 "--upgrade",
+                "-t",
+                target_dir,
                 install_path,
             ]
         else:
@@ -95,10 +98,7 @@ def install_packages(
                 "pip",
                 "install",
                 "--quiet",
-                "--no-deps",
                 "--upgrade",
-                "-t",
-                target_dir,
                 install_path,
             ]
         try:
