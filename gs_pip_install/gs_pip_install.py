@@ -109,9 +109,8 @@ def install_packages(
             subprocess.check_output(install_command)
 
 
-def download_packages(
-    packages_download_dir: str, bucket_name: str, package_list: List[str],
-):
+def download_packages(packages_download_dir: str, bucket_name: str,
+    package_list: List[str]):
     """Download Python packages from GCS into a local directory.
 
     Args:
@@ -119,25 +118,30 @@ def download_packages(
         bucket_name (str): Name of GCS bucket to download packages from
         packages list(str): Names of packages found in bucket
     """
-    os.mkdir(packages_download_dir)
-
-    storage_client = storage.Client()
-    bucket = storage_client.bucket(bucket_name)
-
-    # TODO: Allow for []
-
+    import os
+    import urllib.request
+    import urllib.error
+    
+    # Create the download directory if it doesn't exist
+    os.makedirs(packages_download_dir, exist_ok=True)
+    
     for package_name in package_list:
-
-        name_no_version = package_name.split("==")[0]
-        name_versioned = package_name.replace("==", "-")
-
-        package_filepath = f"{name_versioned}.tar.gz"
-        gs_package_path = f"{name_no_version}/{package_filepath}"
-
-        blob_package = bucket.blob(gs_package_path)
-        blob_package.download_to_filename(
-            os.path.join(packages_download_dir, package_filepath)
-        )
+        try:
+            # Construct the GCS URL for the package
+            gcs_url = f"https://storage.googleapis.com/{bucket_name}/{package_name}"
+            
+            # Construct the local file path
+            local_file_path = os.path.join(packages_download_dir, package_name)
+            
+            # Download the package
+            urllib.request.urlretrieve(gcs_url, local_file_path)
+            
+            print(f"Successfully downloaded {package_name}")
+            
+        except urllib.error.URLError as e:
+            print(f"Failed to download {package_name}: {e}")
+        except Exception as e:
+            print(f"Error downloading {package_name}: {e}")
 
 
 def _strip_extras(path: str) -> Tuple[str, Optional[str]]:
