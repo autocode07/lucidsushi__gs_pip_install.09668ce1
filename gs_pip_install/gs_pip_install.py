@@ -43,11 +43,11 @@ def main(bucket_name, requirement, download_dir, target):
                 extras[package] = package_extras
 
         if os.path.isfile(requirement):
+            parse_package_and_extras(requirement)
+        else:
             with open(requirement) as gs_requirements:
                 for package_name in gs_requirements.readlines():
                     parse_package_and_extras(package_name.strip())
-        else:
-            parse_package_and_extras(requirement)
 
         download_packages(
             bucket_name=bucket_name,
