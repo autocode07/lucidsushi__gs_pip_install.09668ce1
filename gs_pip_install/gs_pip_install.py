@@ -32,33 +32,31 @@ def main(bucket_name, requirement, download_dir, target):
 
     (3) Remove the package_name.tar.gz
     """
+    import subprocess
+    import os
+    
+    # Construct the tar.gz filename from the requirement
+    tar_filename = f"{requirement}.tar.gz"
+    local_tar_path = os.path.join(download_dir, tar_filename)
+    
+    # Ensure download directory exists
+    os.makedirs(download_dir, exist_ok=True)
+    
     try:
-        packages = []
-        extras = {}
-
-        def parse_package_and_extras(package_source: str):
-            package, package_extras = _strip_extras(package_source.strip())
-            packages.append(package)
-            if package_extras:
-                extras[package] = package_extras
-
-        if os.path.isfile(requirement):
-            with open(requirement) as gs_requirements:
-                for package_name in gs_requirements.readlines():
-                    parse_package_and_extras(package_name.strip())
-        else:
-            parse_package_and_extras(requirement)
-
-        download_packages(
-            bucket_name=bucket_name,
-            package_list=packages,
-            packages_download_dir=download_dir,
-        )
-        logging.info('download done')
-        install_packages(download_dir, target, extras=extras)
+        # (1) Copy package from Google Cloud bucket
+        gsutil_cmd = ["gsutil", "cp", f"gs://{bucket_name}/{tar_filename}", local_tar_path]
+        subprocess.run(gsutil_cmd, check=True)
+        
+        # (2) Pip install the package
+        pip_cmd = ["pip", "install", local_tar_path]
+        if target:
+            pip_cmd.extend(["--target", target])
+        subprocess.run(pip_cmd, check=True)
+        
     finally:
-        if os.path.exists(download_dir):
-            shutil.rmtree(download_dir)
+        # (3) Remove the downloaded tar.gz file
+        if os.path.exists(local_tar_path):
+            os.remove(local_tar_path)
 
 
 def install_packages(
